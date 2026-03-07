@@ -8,20 +8,16 @@ def get_google_suggest(keyword):
     return suggestions
 def get_google_titles(keyword):
 
-    url = f"https://duckduckgo.com/html/?q={keyword}"
+    url = f"https://news.google.com/rss/search?q={keyword}&hl=ja&gl=JP&ceid=JP:ja"
 
-    headers = {
-        "User-Agent": "Mozilla/5.0"
-    }
+    res = requests.get(url)
 
-    res = requests.get(url, headers=headers)
-
-    soup = BeautifulSoup(res.text, "html.parser")
+    soup = BeautifulSoup(res.text, "xml")
 
     titles = []
 
-    for a in soup.select(".result__a"):
-        titles.append(a.get_text())
+    for item in soup.find_all("item"):
+        titles.append(item.title.text)
 
     return titles
 st.title("ブログタイトル分析ツール")
